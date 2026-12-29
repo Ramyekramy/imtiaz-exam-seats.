@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أرقام الجلوس - شركة مدارس الامتياز | القسم الثانوي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0d7377;
+      --primary-dark: #095456;
+      --accent: #32e0c4;
+      --yellow: #f7d060;
+      --red: #e94560;
+      --white: #ffffff;
+      --bg: #f0f7f7;
+      --card: #ffffff;
+      --text: #1a1a2e;
+      --shadow: 0 10px 40px rgba(13,115,119,0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #e8f5f5 0%, #f0f7f7 50%, #dff5f0 100%);
+      min-height: 100vh;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(50,224,196,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .logo-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .logo-circle {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1.4rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+      margin-top: 0.3rem;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .search-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(13,115,119,0.1);
+    }
+    .search-card h2 {
+      font-size: 1.3rem;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      padding-right: 3.5rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-family: 'Cairo', sans-serif;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(13,115,119,0.15);
+    }
+    .search-box button {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1.2rem;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .search-box button:hover { background: var(--primary-dark); }
+    .suggestions {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      left: 0;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      max-height: 280px;
+      overflow-y: auto;
+      z-index: 100;
+      display: none;
+      margin-top: 4px;
+      border: 1px solid #eee;
+    }
+    .suggestions.show { display: block; }
+    .suggestion-item {
+      padding: 0.85rem 1.2rem;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .suggestion-item:hover, .suggestion-item.active {
+      background: #e8f5f5;
+    }
+    .suggestion-item .name { font-weight: 600; }
+    .suggestion-item .meta {
+      font-size: 0.8rem;
+      color: #666;
+      background: #f0f0f0;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+    }
+    .result-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: var(--shadow);
+      display: none;
+      animation: fadeIn 0.4s ease;
+      border: 1px solid rgba(13,115,119,0.1);
+    }
+    .result-card.show { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .student-info {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 2px dashed #e0e0e0;
+    }
+    .student-info .name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 0.4rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+    .badge {
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .badge-committee {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+    }
+    .badge-class {
+      background: #f0f0f0;
+      color: #333;
+    }
+    .badge-seat {
+      background: var(--accent);
+      color: #033;
+    }
+    .seat-map-title {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .seat-grid-wrapper {
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 520px;
+      margin: 0 auto;
+      direction: ltr; /* keep visual left-to-right for seats */
+    }
+    .seat {
+      aspect-ratio: 1.3;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+      position: relative;
+      padding: 4px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .seat .num {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .seat .sname {
+      font-size: 0.65rem;
+      opacity: 0.9;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .seat.door {
+      background: #e0e0e0;
+      color: #666;
+      grid-column: 2;
+    }
+    .seat.empty {
+      background: #f5f5f5;
+      border: 1px dashed #ddd;
+    }
+    .seat.yellow {
+      background: linear-gradient(145deg, #ffeaa7, #fdcb6e);
+      color: #5d4e00;
+    }
+    .seat.red {
+      background: linear-gradient(145deg, #ff7675, #d63031);
+      color: white;
+    }
+    .seat.white {
+      background: linear-gradient(145deg, #dfe6e9, #b2bec3);
+      color: #2d3436;
+    }
+    .seat.highlight {
+      border: 3px solid #00b894;
+      box-shadow: 0 0 0 4px rgba(0,184,148,0.4), 0 8px 20px rgba(0,184,148,0.3);
+      transform: scale(1.08);
+      z-index: 5;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(0,184,148,0.4), 0 8px 20px rgba(0,184,148,0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(0,184,148,0.2), 0 8px 25px rgba(0,184,148,0.4); }
+    }
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+    }
+    .legend-color {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+    }
+    .legend-color.yellow { background: #fdcb6e; }
+    .legend-color.red { background: #d63031; }
+    .legend-color.white { background: #b2bec3; }
+    .legend-color.highlight { background: #00b894; border: 2px solid #00b894; }
+    .instructions {
+      background: #e8f5f5;
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #055;
+      border-right: 4px solid var(--primary);
+    }
+    .no-result {
+      text-align: center;
+      padding: 2rem;
+      color: #888;
+      display: none;
+    }
+    .no-result.show { display: block; }
+    .footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.85rem;
+      color: #666;
+    }
+    .footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .qr-section {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .qr-section h3 { color: var(--primary); margin-bottom: 0.8rem; }
+    .qr-placeholder {
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 1rem;
+      background: #f5f5f5;
+      border: 2px dashed #ccc;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+      .header h1 { font-size: 1.3rem; }
+      .seat { font-size: 0.6rem; }
+      .seat .num { font-size: 0.8rem; }
+      .seat .sname { font-size: 0.55rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-circle">امتياز</div>
+      <div>
+        <h1>شركة مدارس الامتياز</h1>
+        <p>القسم الثانوي — أرقام الجلوس ومقاعد اللجان</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="search-card">
+      <h2>🔍 ابحث عن مقعدك</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="اكتب اسمك الكامل أو جزء منه..." autocomplete="off">
+        <button onclick="doSearch()">بحث</button>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+      <p style="margin-top:0.8rem;font-size:0.85rem;color:#666;">اكتب اسمك كما هو مسجل في المدرسة، ثم اختر من القائمة أو اضغط بحث</p>
+    </div>
+
+    <div class="no-result" id="noResult">
+      <div style="font-size:3rem;margin-bottom:0.5rem;">😕</div>
+      <p>لم يتم العثور على اسم مطابق. تأكد من كتابة الاسم بشكل صحيح.</p>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="student-info">
+        <div class="name" id="resName"></div>
+        <div class="badges">
+          <span class="badge badge-committee" id="resCommittee"></span>
+          <span class="badge badge-class" id="resClass"></span>
+          <span class="badge badge-seat" id="resSeat"></span>
+        </div>
+      </div>
+      <div class="seat-map-title" id="mapTitle">خريطة مقاعد اللجنة</div>
+      <div class="seat-grid-wrapper">
+        <div class="seat-grid" id="seatGrid"></div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-color yellow"></div> الأول الثانوي (ث1)</div>
+        <div class="legend-item"><div class="legend-color red"></div> الثاني الثانوي (ع2)</div>
+        <div class="legend-item"><div class="legend-color white"></div> الثالث الثانوي (ع3)</div>
+        <div class="legend-item"><div class="legend-color highlight"></div> مقعدك</div>
+      </div>
+      <div class="instructions">
+        <strong>📌 ملاحظة:</strong> المقعد المظلل باللون الأخضر المتحرك هو مكانك. توجه إلى اللجنة المذكورة وأجلس في الرقم الموضح.
+      </div>
+    </div>
+
+    <div class="qr-section">
+      <h3>📋 تعليمات الاختبارات</h3>
+      <div style="text-align:right; font-size:0.95rem; line-height:1.9; background:#f8fffe; padding:1.2rem; border-radius:12px; margin:1rem 0; border-right:4px solid var(--primary);">
+        • التواجد في اللجنة قبل بدء الاختبار بـ <strong>15 دقيقة</strong> على الأقل.<br>
+        • إحضار البطاقة المدرسية أو الهوية الوطنية.<br>
+        • الجلوس في المقعد المحدد فقط حسب رقم الجلوس.<br>
+        • يمنع إدخال الجوال أو أي أجهزة إلكترونية داخل اللجنة.<br>
+        • الالتزام بالهدوء وعدم التحدث مع الزملاء أثناء الاختبار.<br>
+        • تسليم ورقة الإجابة فور انتهاء الوقت المحدد.
+      </div>
+      <div style="text-align:center; margin-top:1.4rem; padding:1.1rem; background:linear-gradient(135deg,#e8f5f5,#dff5f0); border-radius:14px;">
+        <p style="font-size:1.15rem; font-weight:700; color:var(--primary-dark); margin-bottom:0.4rem;">
+          🤲 اللهم وفقنا لما تحب وترضى
+        </p>
+        <p style="font-size:1rem; color:#055; line-height:1.7;">
+          ربِّ يسِّر ولا تعسِّر، وتمِّم بالخير، وافتح علينا فتوح العارفين،<br>
+          واجعل التوفيق حليفنا والنجاح رفيقنا، إنك سميع مجيب.
+        </p>
+        <p style="font-size:0.95rem; color:var(--primary); margin-top:0.6rem; font-weight:600;">
+          بالتوفيق والنجاح لجميع الطلاب 🌟
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    شركة مدارس الامتياز — القسم الثانوي<br>
+    العام الدراسي 1447-1448 هـ<br>
+    <small>تم التطوير خصيصاً لتسهيل معرفة أماكن الجلوس</small>
+  </div>
+
+  <script>
+    // بيانات الطلاب مجمعة من اللجان والملصقات
+    // كل طالب: name, committee, seat (رقم المقعد في الغرفة), class (ث1/ع2/ع3), official (رقم الجلوس الرسمي إن وجد)
+    const students = [
+      // اللجنة 1
+      {name:"أحمد سليمان أحمد الدعيجي", committee:1, seat:1, class:"ع2", official:"121600102"},
+      {name:"إبراهيم إسماعيل مجرشي", committee:1, seat:2, class:"ع3", official:"131600202"},
+      {name:"إبراهيم عبدالمجيد بن بخيت", committee:1, seat:3, class:"ث1", official:"111450001"},
+      {name:"إياد حمدان علي العلياني", committee:1, seat:4, class:"ع3", official:"131600208"},
+      {name:"سعيد غازي سعيد اليامي", committee:1, seat:5, class:"ث1", official:"111450023"},
+      {name:"ريان بن إبراهيم الصالح", committee:1, seat:6, class:"ع3", official:"131600227"},
+      {name:"عبدالعزيز محمد الدوسري", committee:1, seat:8, class:"ع3", official:"131600249"},
+      {name:"عبدالعزيز سدحان السدحان", committee:1, seat:9, class:"ث1", official:"111450030"},
+      {name:"حمد يونس حمد القضيبي", committee:1, seat:10, class:"ع2", official:"121600111"},
+      {name:"فهد بن محمد غزواني", committee:1, seat:11, class:"ع3", official:"131600261"},
+      {name:"عثمان عبدالرحمن الحرابي", committee:1, seat:12, class:"ث1", official:"111450036"},
+      {name:"مبارك سعد الدوسري", committee:1, seat:13, class:"ع3", official:"131600270"},
+      {name:"خالد عبدالله الزهراني", committee:1, seat:14, class:"ع2", official:"121600112"},
+      {name:"خالد فيصل الزهراني", committee:1, seat:16, class:"ع2", official:"121600114"},
+      {name:"مشاري ماجد الدريبي", committee:1, seat:17, class:"ع3", official:"131600282"},
+      {name:"فيصل فالح عيد الدوسري", committee:1, seat:18, class:"ث1", official:"111450044"},
+      {name:"راكان فيصل الشلالي", committee:1, seat:19, class:"ع2", official:"121600115"},
+      {name:"سلطان عبدالعزيز البشير", committee:1, seat:20, class:"ع3", official:"131600239"},
+      {name:"محمد مصطفى - الايوبي", committee:1, seat:21, class:"ع2", official:"121600155"},
+      {name:"ناصر خالد الزير", committee:1, seat:22, class:"ع3", official:"131600288"},
+      {name:"يزن رياض الزهراني", committee:1, seat:23, class:"ع2", official:"121600166"},
+
+      // اللجنة 2
+      {name:"زيد إبراهيم زيد العقيلي", committee:2, seat:1, class:"ع2", official:"121600118"},
+      {name:"إبراهيم بن ماهر المحيش", committee:2, seat:2, class:"ع3", official:"131600201"},
+      {name:"بدر محمد صالح بن جريس", committee:2, seat:3, class:"ث1", official:"111450005"},
+      {name:"البراء سمير محمد مسرحي", committee:2, seat:4, class:"ع3", official:"131600206"},
+      {name:"حسن بن هليل الاسمري", committee:2, seat:5, class:"ث1", official:"111450010"},
+      {name:"أنس بن عبدالله بن سعد", committee:2, seat:6, class:"ع3", official:"131600207"},
+      {name:"باسل شمسي علي العمري", committee:2, seat:8, class:"ع3", official:"131600209"},
+      {name:"حسن سامي الأنصاري", committee:2, seat:9, class:"ث1", official:"111450011"},
+      {name:"سعود فهد مطر المطر", committee:2, seat:10, class:"ع2", official:"121600121"},
+      {name:"خالد عبدالرحمن القحطاني", committee:2, seat:11, class:"ع3", official:"131600217"},
+      {name:"عبدالله سلطان الرصيص", committee:2, seat:12, class:"ث1", official:"111450033"},
+      {name:"خالد محمد بن خالد السبيعي", committee:2, seat:13, class:"ع3", official:"131600220"},
+      {name:"صالح بن ثامر الصقعبي", committee:2, seat:14, class:"ع2", official:"121600125"},
+      {name:"عبدالمحسن مشاري الشمراني", committee:2, seat:16, class:"ع2", official:"121600128"},
+      {name:"زياد عبدالله القحطاني", committee:2, seat:17, class:"ع3", official:"131600232"},
+      {name:"فارس بن عادل الغذامي", committee:2, seat:18, class:"ث1", official:"111450039"},
+      {name:"عبدالله بن محمد الاسمري", committee:2, seat:19, class:"ع2", official:"121600132"},
+      {name:"زياد سعيد الأحمري", committee:2, seat:20, class:"ع3", official:"131600231"},
+      {name:"راكان سعد المنصور", committee:2, seat:21, class:"ع2", official:"121600116"},
+      {name:"محمد حمد الشريدي", committee:2, seat:22, class:"ع3", official:"131600274"},
+      {name:"فارس منصور الزهراني", committee:2, seat:23, class:"ع2", official:"121600140"},
+
+      // اللجنة 3
+      {name:"فهد عبده إبراهيم خير الله", committee:3, seat:1, class:"ع2", official:"121600143"},
+      {name:"ريان بن لافي العتيبي", committee:3, seat:2, class:"ع3", official:"131600228"},
+      {name:"سعد ناشط بن مداوي", committee:3, seat:3, class:"ث1", official:"111450021"},
+      {name:"زياد بن خضران الزهراني", committee:3, seat:4, class:"ع3", official:"131600230"},
+      {name:"هيف عبدالهادي القحطاني", committee:3, seat:5, class:"ث1", official:"111450048"},
+      {name:"سلمان علي فهد القحطاني", committee:3, seat:6, class:"ع3", official:"131600240"},
+      {name:"زياد محمد علي خبراني", committee:3, seat:8, class:"ع3", official:"131600233"},
+      {name:"أحمد محمد أحمد القرني", committee:3, seat:9, class:"ث1", official:"111450003"},
+      {name:"مسفر دخيل الدوسري", committee:3, seat:10, class:"ع2", official:"121600156"},
+      {name:"سراج الدين صلاح الدين بشير", committee:3, seat:11, class:"ع3", official:"131600235"},
+      {name:"خالد وليد عيسى هادي", committee:3, seat:12, class:"ث1", official:"111450015"},
+      {name:"مشعل ساحب عبده مكبش", committee:3, seat:13, class:"ع3", official:"131600283"},
+      {name:"مشاري هشام السكيري", committee:3, seat:14, class:"ع2", official:"121600158"},
+      {name:"مهند بن البراك", committee:3, seat:16, class:"ع2", official:"121600160"},
+      {name:"عمر محسن محمد القحطاني", committee:3, seat:17, class:"ع3", official:"131600257"},
+      {name:"عبدالله بن محمد الحازمي", committee:3, seat:18, class:"ث1", official:"111450032"},
+      {name:"ناصر خالد ناصر الجميعه", committee:3, seat:19, class:"ع2", official:"121600162"},
+      {name:"عبدالعزيز راشد الهويشل", committee:3, seat:20, class:"ع3", official:"131600246"},
+      {name:"نواف بن محمد بن الاسمري", committee:3, seat:21, class:"ع2", official:"121600163"},
+      {name:"علي محمد بن عقيل مباركي", committee:3, seat:22, class:"ع3", official:"131600256"},
+      {name:"هشام عون السهلي", committee:3, seat:23, class:"ع2", official:"121600164"},
+
+      // اللجنة 4
+      {name:"باسل سعيد مداوي القحطاني", committee:4, seat:1, class:"ع2", official:"121600104"},
+      {name:"عمر مختار محمد محمد", committee:4, seat:2, class:"ع3", official:"131600258"},
+      {name:"إبراهيم محمد ال عطاف", committee:4, seat:3, class:"ث1", official:"111450002"},
+      {name:"فهد حسن محمد ابوحيمد", committee:4, seat:4, class:"ع3", official:"131600262"},
+      {name:"بدر ناصر عبدالله الشرمي", committee:4, seat:5, class:"ث1", official:"111450006"},
+      {name:"فهد عبدالله زيد الخرعان", committee:4, seat:6, class:"ع3", official:"131600266"},
+      {name:"محمد رعد محمد خواجي", committee:4, seat:8, class:"ع3", official:"131600275"},
+      {name:"تركي بن سعد بن غانم", committee:4, seat:9, class:"ث1", official:"111450007"},
+      {name:"حاتم محمد أحمد الشهري", committee:4, seat:10, class:"ع2", official:"121600109"},
+      {name:"محمد سعد ناصر الصريطي", committee:4, seat:11, class:"ع3", official:"131600276"},
+      {name:"ياسر بدر سليمان الشراري", committee:4, seat:12, class:"ث1", official:"111450049"},
+      {name:"مشاري عبدالعزيز الغامدي", committee:4, seat:13, class:"ع3", official:"131600279"},
+      {name:"خالد فهد سعد المالكي", committee:4, seat:14, class:"ع2", official:"121600113"},
+      {name:"عبدالله ناصر العجمي", committee:4, seat:15, class:"ع3", official:"131600297"},
+      {name:"سعود محمد الشلهوب", committee:4, seat:16, class:"ع2", official:"121600122"},
+      {name:"منصور ماجد بن عثمان", committee:4, seat:17, class:"ع3", official:"131600285"},
+      {name:"ناصر سليمان الحسينان", committee:4, seat:18, class:"ث1", official:"111450047"},
+      {name:"مازن محمد آل هاشل", committee:4, seat:19, class:"ع2", official:"121600147"},
+      {name:"نواف سعد الخالدي", committee:4, seat:20, class:"ع3", official:"131600293"},
+      {name:"بداح بن سيف السهلي", committee:4, seat:21, class:"ع2", official:"121600106"},
+      {name:"ناصر بن ماجد بن عثمان", committee:4, seat:22, class:"ع3", official:"131600287"},
+      {name:"عبد الله سليمان المطوع", committee:4, seat:23, class:"ع2", official:"121600127"},
+
+      // اللجنة 5
+      {name:"عبدالله محمد بن عرفج", committee:5, seat:1, class:"ع2", official:"121600135"},
+      {name:"أحمد فهد شايع الدوسري", committee:5, seat:2, class:"ع3", official:"131600204"},
+      {name:"تميم محمد فيصل الفيصل", committee:5, seat:3, class:"ث1", official:"111450008"},
+      {name:"باسل محمد زايد الاسمري", committee:5, seat:4, class:"ع3", official:"131600210"},
+      {name:"ثامر شمسي علي العمري", committee:5, seat:5, class:"ث1", official:"111450009"},
+      {name:"بدر بندر أحمد قاسم", committee:5, seat:6, class:"ع3", official:"131600212"},
+      {name:"راكان بن سلمان المطيري", committee:5, seat:8, class:"ع3", official:"131600223"},
+      {name:"حمد محمد زيد الرقيب", committee:5, seat:9, class:"ث1", official:"111450012"},
+      {name:"سيف مطلق عبدالله المالكي", committee:5, seat:10, class:"ع2", official:"121600124"},
+      {name:"تركي سلطان الاسمري", committee:5, seat:11, class:"ع3", official:"131600214"},
+      {name:"خالد فيصل خالد بن جديد", committee:5, seat:12, class:"ث1", official:"111450014"},
+      {name:"حمد سامي حمد بن دبيس", committee:5, seat:13, class:"ع3", official:"131600216"},
+      {name:"عبدالعزيز عبدالله المليكي", committee:5, seat:14, class:"ع2", official:"121600130"},
+      {name:"رشيد بندر رشيد حويل", committee:5, seat:15, class:"ع3", official:"131600226"},
+      {name:"عبد الرحمن بن محمد بن عبد الرحمن القحطاني", committee:5, seat:16, class:"ع2", official:"121600126"},
+      {name:"شايع زيد شايع الدوسري", committee:5, seat:17, class:"ع3", official:"131600242"},
+      {name:"شقران بدر القعيط", committee:5, seat:18, class:"ث1", official:"111450025"},
+      {name:"عبدالملك وليد الحميدان", committee:5, seat:19, class:"ع2", official:"121600137"},
+      {name:"عبدالرحمن خالد الهاجري", committee:5, seat:20, class:"ع3", official:"131600243"},
+      {name:"فيصل عادل حمد الموسى", committee:5, seat:21, class:"ع2", official:"121600145"},
+      {name:"محمد بن سليمان البلوشي", committee:5, seat:22, class:"ع3", official:"131600273"},
+      {name:"محمد بن سعود الهمامي", committee:5, seat:23, class:"ع2", official:"121600150"},
+
+      // اللجنة 6 (مختصر لأمثلة إضافية)
+      {name:"باسل عبدالله الزهراني", committee:6, seat:1, class:"ع2", official:"121600105"},
+      {name:"عبدالكريم محمد الحاج عثمان", committee:6, seat:2, class:"ع3", official:"131600250"},
+      {name:"سعد بن وليد بن طلحة", committee:6, seat:3, class:"ث1", official:"111450018"},
+      {name:"عزام منصور سعد المواش", committee:6, seat:4, class:"ع3", official:"131600255"},
+      {name:"سعد حسن عبدالله الداود", committee:6, seat:5, class:"ث1", official:"111450019"},
+      {name:"فارس محمد محمد العبيلي", committee:6, seat:6, class:"ع3", official:"131600259"},
+      {name:"عبدالعزيز خالد الهاجري", committee:6, seat:8, class:"ع3", official:"131600245"},
+      {name:"سعد محمد فهد العتيبي", committee:6, seat:9, class:"ث1", official:"111450020"},
+      {name:"محمد بن عادل الغذامي", committee:6, seat:10, class:"ع2", official:"121600151"},
+      {name:"عبدالله سامي حمد بن دبيس", committee:6, seat:11, class:"ع3", official:"131600251"},
+      {name:"سعود بن تركي بن حميد", committee:6, seat:12, class:"ث1", official:"111450022"},
+      {name:"فهد بن عبدالله المالكي", committee:6, seat:13, class:"ع3", official:"131600260"},
+      {name:"محمد خالد محمد محسن", committee:6, seat:14, class:"ع2", official:"121600152"},
+      {name:"فهد خالد بن فهد القميزي", committee:6, seat:15, class:"ع3", official:"131600263"},
+      {name:"محمد عبدالعزيز بن عبدالرحمن العنقري", committee:6, seat:16, class:"ع2", official:"121600154"},
+      {name:"فهد خالد عبدالله الرميح", committee:6, seat:17, class:"ع3", official:"131600264"},
+      {name:"راكان أحمد القويرس", committee:6, seat:18, class:"ث1", official:"111450016"},
+      {name:"مشاري سليمان المشاري", committee:6, seat:19, class:"ع2", official:"121600157"},
+      {name:"هتان محمد درويش السيد", committee:6, seat:20, class:"ع3", official:"131600294"},
+      {name:"معاذ بندر فهد الثنيان", committee:6, seat:21, class:"ع2", official:"121600159"},
+      {name:"مشاري عبدالله العمير", committee:6, seat:22, class:"ع3", official:"131600281"},
+      {name:"مهند عبدالعزيز المالكي", committee:6, seat:23, class:"ع2", official:"121600161"},
+
+      // اللجنة 7
+      {name:"أحمد سلمان أحمد الفيفي", committee:7, seat:1, class:"ع2", official:"121600101"},
+      {name:"إبراهيم محمد أحمد هزازي", committee:7, seat:2, class:"ع3", official:"131600203"},
+      {name:"عبدالرحمن فهد بن سيف", committee:7, seat:3, class:"ث1", official:"111450027"},
+      {name:"بدر بن عبدالله بن عبيد", committee:7, seat:4, class:"ع3", official:"131600211"},
+      {name:"عبدالرحمن يحيى حقوي", committee:7, seat:5, class:"ث1", official:"111450028"},
+      {name:"تركي سعد عبدالله ال عزاز", committee:7, seat:6, class:"ع3", official:"131600213"},
+      {name:"خالد محمد ابن شائع القحطاني", committee:7, seat:8, class:"ع3", official:"131600219"},
+      {name:"عبدالعزيز خالد الدوسري", committee:7, seat:9, class:"ث1", official:"111450029"},
+      {name:"تركي محمد بن خالد السبيعي", committee:7, seat:10, class:"ع2", official:"121600107"},
+      {name:"حمد بن سعود العبودي", committee:7, seat:11, class:"ع3", official:"131600215"},
+      {name:"علي محمد علي فقيهي", committee:7, seat:12, class:"ث1", official:"111450037"},
+      {name:"معاذ سعيد محمد الشهراني", committee:7, seat:13, class:"ع3", official:"131600284"},
+      {name:"تركي نايف تركي الشيباني", committee:7, seat:14, class:"ع2", official:"121600108"},
+      {name:"ناصر يوسف جرجير", committee:7, seat:15, class:"ع3", official:"131600289"},
+      {name:"حمد بن أحمد بن جويسر", committee:7, seat:16, class:"ع2", official:"121600110"},
+      {name:"نايف أحمد محمد عسيري", committee:7, seat:17, class:"ع3", official:"131600290"},
+      {name:"عبدالعزيز عبدالله المسيحل", committee:7, seat:18, class:"ث1", official:"111450031"},
+      {name:"سامي بن خاتم الشيباني", committee:7, seat:19, class:"ع2", official:"121600119"},
+      {name:"نواف بن زاهر المشنوي", committee:7, seat:20, class:"ع3", official:"131600292"},
+      {name:"أسامه تركي علي العويس", committee:7, seat:21, class:"ع2", official:"121600103"},
+      {name:"وقيان سالم الدوسرى", committee:7, seat:22, class:"ع3", official:"131600295"},
+      {name:"وافي ماجد الحربي", committee:7, seat:23, class:"ع2", official:"121600165"},
+
+      // اللجنة 8-10 أمثلة إضافية لتغطية أكثر
+      {name:"يوسف بن مطلق العتيبي", committee:8, seat:1, class:"ع2", official:"121600167"},
+      {name:"راشد بن محمد الدوسري", committee:8, seat:2, class:"ع3", official:"131600222"},
+      {name:"فزاع مشارى الفوزان", committee:8, seat:3, class:"ث1", official:"111450040"},
+      {name:"راكان عبدالرحمن السلولي", committee:8, seat:4, class:"ع3", official:"131600224"},
+      {name:"فهد علي سعد بن فليح", committee:8, seat:5, class:"ث1", official:"111450041"},
+      {name:"راكان ناصر الدعيجي", committee:8, seat:6, class:"ع3", official:"131600225"},
+      {name:"زايد بن غالي بن سعد المطيري", committee:8, seat:8, class:"ع3", official:"131600229"},
+      {name:"عمار امير موسى صلي", committee:8, seat:9, class:"ث1", official:"111450038"},
+      {name:"عزام وقيان ظافر الشكره", committee:8, seat:10, class:"ع2", official:"121600139"},
+      {name:"زياد مشاري المطيري", committee:8, seat:11, class:"ع3", official:"131600234"},
+      {name:"فيصل بندر محمد الشهري", committee:8, seat:12, class:"ث1", official:"111450042"},
+      {name:"سعود محمد العبد القادر", committee:8, seat:13, class:"ع3", official:"131600236"},
+      {name:"فهد بن مسفر الشيباني", committee:8, seat:14, class:"ع2", official:"121600141"},
+      {name:"خالد محمد جابر العتيبي", committee:8, seat:15, class:"ع3", official:"131600221"},
+      {name:"عبدالرحمن عبد المجيد محمد بن بخيت", committee:8, seat:16, class:"ع2", official:"121600129"},
+      {name:"سلطان بن سعد آل شفلت", committee:8, seat:17, class:"ع3", official:"131600237"},
+      {name:"فيصل علي بن سلمه", committee:8, seat:18, class:"ث1", official:"111450043"},
+      {name:"فهد خالد فايح المطيري", committee:8, seat:19, class:"ع2", official:"121600142"},
+      {name:"سلطان بن عبدالرحمن الدغيلي", committee:8, seat:20, class:"ع3", official:"131600238"},
+      {name:"عبد المحسن بن سعيد بن عبد المحسن العتيبي", committee:8, seat:21, class:"ع2", official:"121600136"},
+      {name:"سليمان إبراهيم الهاجري", committee:8, seat:22, class:"ع3", official:"131600241"},
+
+      {name:"سعود بن حسين الكثيري", committee:9, seat:1, class:"ع2", official:"121600120"},
+      {name:"عبدالعزيز سعد الدغيلي", committee:9, seat:2, class:"ع3", official:"131600247"},
+      {name:"خالد فهد سعيد المالكي", committee:9, seat:3, class:"ث1", official:"111450013"},
+      {name:"عبدالعزيز مانع آل سحيم", committee:9, seat:4, class:"ع3", official:"131600248"},
+      {name:"عبدالله منصور القرناس", committee:9, seat:5, class:"ث1", official:"111450034"},
+      {name:"عبدالله علي سعد القديري", committee:9, seat:6, class:"ع3", official:"131600252"},
+      {name:"عبدالرحمن عبدالرحمن الدريوش", committee:9, seat:8, class:"ع3", official:"131600244"},
+      {name:"فيصل فهد عبدالله المالكي", committee:9, seat:9, class:"ث1", official:"111450045"},
+      {name:"فهد مسفر فهد الدوسري", committee:9, seat:10, class:"ع2", official:"121600144"},
+      {name:"عبدالله نايف عبدالله الناصر", committee:9, seat:11, class:"ع3", official:"131600253"},
+      {name:"قايد عيضه يحي خضير", committee:9, seat:12, class:"ث1", official:"111450046"},
+      {name:"عبدالمجيد احمد مساعد", committee:9, seat:13, class:"ع3", official:"131600254"},
+      {name:"فيصل فارس المطيري", committee:9, seat:14, class:"ع2", official:"121600146"},
+      {name:"فهد رشيد علي الناشري", committee:9, seat:15, class:"ع3", official:"131600265"},
+      {name:"عبيد راشد زارب القحطاني", committee:9, seat:16, class:"ع2", official:"121600138"},
+      {name:"فواز بن مقبل المطيري", committee:9, seat:17, class:"ع3", official:"131600267"},
+      {name:"يزيد محمد حمد الحوشاني", committee:9, seat:18, class:"ث1", official:"111450050"},
+      {name:"محمد بن تركي بن حميد", committee:9, seat:19, class:"ع2", official:"121600149"},
+      {name:"فيصل حمد محمد باجعفر", committee:9, seat:20, class:"ع3", official:"131600268"},
+      {name:"محمد سعود السميح", committee:9, seat:21, class:"ع2", official:"121600153"},
+      {name:"ماجد سمير احمد محبوب", committee:9, seat:22, class:"ع3", official:"131600269"},
+
+      {name:"زياد بن سعود الراشد", committee:10, seat:1, class:"ع2", official:"121600117"},
+      {name:"اسامه خلدون محمد عجيبي", committee:10, seat:2, class:"ع3", official:"131600205"},
+      {name:"راكان بن نايف العمري", committee:10, seat:3, class:"ث1", official:"111450017"},
+      {name:"خالد علي محمد غزاوي", committee:10, seat:4, class:"ع3", official:"131600218"},
+      {name:"سلطان عبدالله مال هديان", committee:10, seat:5, class:"ث1", official:"111450024"},
+      {name:"مشاري عبدالله الغنام", committee:10, seat:6, class:"ع3", official:"131600280"},
+      {name:"محمد بدر بن علي العباد", committee:10, seat:8, class:"ع3", official:"131600271"},
+      {name:"باسل حمد سعد الدبيس", committee:10, seat:9, class:"ث1", official:"111450004"},
+      {name:"سلطان محمد جابر العتيبي", committee:10, seat:10, class:"ع2", official:"121600123"},
+      {name:"محمد نواف محمد الفياض", committee:10, seat:11, class:"ع3", official:"131600277"},
+      {name:"عايض بن عبيد الشيباني", committee:10, seat:12, class:"ث1", official:"111450026"},
+      {name:"ناصر بن خالد قيمان", committee:10, seat:13, class:"ع3", official:"131600286"},
+      {name:"عبدالله بن خالد المعيلي", committee:10, seat:14, class:"ع2", official:"121600131"},
+      {name:"نواف بن بدر الدوسري", committee:10, seat:15, class:"ع3", official:"131600291"},
+      {name:"عبدالله خالد محمد الشويبر", committee:10, seat:16, class:"ع2", official:"121600133"},
+      {name:"محمد بن خالد العبيد", committee:10, seat:17, class:"ع3", official:"131600272"},
+      {name:"عبدالله هاني عبدالحسن", committee:10, seat:18, class:"ث1", official:"111450035"},
+      {name:"عبدالله فيصل بن درويش", committee:10, seat:19, class:"ع2", official:"121600134"},
+      {name:"مشاري ابراهيم جحاف", committee:10, seat:20, class:"ع3", official:"131600278"},
+      {name:"مبارك وليد الخرشد", committee:10, seat:21, class:"ع2", official:"121600148"},
+      {name:"ياسر علي محمد الفايز", committee:10, seat:22, class:"ع3", official:"131600296"}
+    ];
+
+    // تخطيط المقاعد النموذجي (3 أعمدة × ~8 صفوف)
+    // الباب في المنتصف أعلى
+    function getClassColor(c) {
+      if (c === "ث1") return "yellow";
+      if (c === "ع2") return "red";
+      return "white";
+    }
+
+    function getClassLabel(c) {
+      if (c === "ث1") return "الأول الثانوي";
+      if (c === "ع2") return "الثاني الثانوي";
+      return "الثالث الثانوي";
+    }
+
+    // بناء خريطة اللجنة
+    function buildMap(committee, highlightSeat) {
+      const grid = document.getElementById("seatGrid");
+      grid.innerHTML = "";
+      const committeeStudents = students.filter(s => s.committee === committee);
+      // ترتيب حسب رقم المقعد
+      const bySeat = {};
+      committeeStudents.forEach(s => bySeat[s.seat] = s);
+
+      // تخطيط تقريبي: الباب في المنتصف، ثم صفوف
+      // صف الباب
+      const door = document.createElement("div");
+      door.className = "seat door";
+      door.style.gridColumn = "2";
+      door.innerHTML = `<div class="num">الباب</div>`;
+      grid.appendChild(door);
+
+      // المقاعد من 1 إلى 23 تقريباً
+      for (let i = 1; i <= 23; i++) {
+        if (i === 7) continue; // غالباً فارغ تحت الباب
+        const s = bySeat[i];
+        const div = document.createElement("div");
+        if (!s) {
+          div.className = "seat empty";
+          div.innerHTML = `<div class="num">${i}</div>`;
+        } else {
+          const color = getClassColor(s.class);
+          div.className = `seat ${color}`;
+          if (s.seat === highlightSeat) div.classList.add("highlight");
+          div.innerHTML = `<div class="num">${s.seat}</div><div class="sname">${s.name.split(" ").slice(0,2).join(" ")}</div>`;
+          div.title = s.name;
+        }
+        grid.appendChild(div);
+      }
+    }
+
+    // تحسين البحث - يدعم الاسم ورقم الجلوس الرسمي
+    function normalize(str) {
+      if (!str) return "";
+      return str
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    const input = document.getElementById("searchInput");
+    const suggestions = document.getElementById("suggestions");
+    let filtered = [];
+
+    function searchStudents(q) {
+      const nq = normalize(q);
+      if (nq.length < 1) return [];
+      // أولوية: تطابق رقم الجلوس أولاً، ثم الاسم
+      return students.filter(s => {
+        const nameN = normalize(s.name);
+        const off = (s.official || "").toLowerCase();
+        return nameN.includes(nq) || off.includes(nq) || off.endsWith(nq);
+      }).sort((a, b) => {
+        // ترتيب: تطابق كامل أولاً
+        const aExact = normalize(a.name) === nq || (a.official || "") === q;
+        const bExact = normalize(b.name) === nq || (b.official || "") === q;
+        if (aExact && !bExact) return -1;
+        if (!aExact && bExact) return 1;
+        return 0;
+      });
+    }
+
+    input.addEventListener("input", () => {
+      const q = input.value.trim();
+      if (q.length < 1) {
+        suggestions.classList.remove("show");
+        return;
+      }
+      filtered = searchStudents(q);
+      if (filtered.length === 0) {
+        suggestions.classList.remove("show");
+        return;
+      }
+      suggestions.innerHTML = filtered.slice(0, 15).map((s, i) =>
+        `<div class="suggestion-item" data-idx="${i}">
+          <span class="name">${s.name}</span>
+          <span class="meta">لجنة ${s.committee} · ${s.official || ""}</span>
+        </div>`
+      ).join("");
+      suggestions.classList.add("show");
+      document.querySelectorAll(".suggestion-item").forEach(el => {
+        el.addEventListener("click", () => {
+          selectStudent(filtered[parseInt(el.dataset.idx)]);
+          suggestions.classList.remove("show");
+          input.value = filtered[parseInt(el.dataset.idx)].name;
+        });
+      });
+    });
+
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        doSearch();
+      }
+    });
+
+    function doSearch() {
+      const q = input.value.trim();
+      if (!q) return;
+      const results = searchStudents(q);
+      if (results.length > 0) {
+        selectStudent(results[0]);
+        input.value = results[0].name;
+      } else {
+        document.getElementById("resultCard").classList.remove("show");
+        document.getElementById("noResult").classList.add("show");
+      }
+      suggestions.classList.remove("show");
+    }
+
+    function selectStudent(s) {
+      document.getElementById("noResult").classList.remove("show");
+      document.getElementById("resultCard").classList.add("show");
+      document.getElementById("resName").textContent = s.name;
+      document.getElementById("resCommittee").textContent = `اللجنة رقم ${s.committee} — غرفة ${s.committee}`;
+      document.getElementById("resClass").textContent = getClassLabel(s.class);
+      document.getElementById("resSeat").textContent = `المقعد رقم ${s.seat}` + (s.official ? ` | ${s.official}` : "");
+      document.getElementById("mapTitle").textContent = `خريطة مقاعد اللجنة رقم ${s.committee}`;
+      buildMap(s.committee, s.seat);
+      // scroll to result
+      document.getElementById("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // إخفاء الاقتراحات عند النقر خارجاً
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".search-box")) suggestions.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
